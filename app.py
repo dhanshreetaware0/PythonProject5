@@ -1,17 +1,30 @@
+import logging
 from flask import Flask, render_template_string, request, redirect, session
 from pymongo import MongoClient
 import datetime
+import os
 
+# ---------------- Flask Setup ----------------
 app = Flask(__name__)
-app.secret_key = "secret123"
+app.secret_key = os.environ.get("SECRET_KEY", "secret123")
 
-# MongoDB Atlas link (nantar change karaycha)
-client = MongoClient("mongodb+srv://Admin75:Zvm%4006%263Yr@cluster0.fmumanf.mongodb.net/?appName=Cluster0")
+# ---------------- Logging ----------------
+logging.basicConfig(level=logging.DEBUG)
+
+@app.errorhandler(Exception)
+def handle_exception(e):
+    logging.exception("Unhandled Exception: %s", e)
+    return "Internal Server Error", 500
+
+# ---------------- MongoDB Setup ----------------
+MONGO_URI = os.environ.get("MONGO_URI") or "mongodb+srv://Admin75:Zvm%4006%263Yr@cluster0.fmumanf.mongodb.net/?appName=Cluster0"
+client = MongoClient(MONGO_URI)
 db = client["chat_db"]
 messages_collection = db["messages"]
 
 PASSWORD = "4321"
 
+# ---------------- Routes ----------------
 @app.route("/", methods=["GET", "POST"])
 def login():
     if request.method == "POST":
@@ -41,7 +54,7 @@ def chat():
             "time": datetime.datetime.now()
         })
 
-    messages = list(messages_collection.find())
+    messages = list(messages_collection.find({}, {"_id": 0}))  # _id काढले
 
     html = '''
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -62,7 +75,7 @@ def chat():
 
     return render_template_string(html, messages=messages)
 
+# ---------------- Run App ----------------
 if __name__ == "__main__":
-    import os
     port = int(os.environ.get("PORT", 10000))
-    app.run(host="0.0.0.0", port=port)
+    app.run(host="0.0.0.0", port=port, debug=True)
