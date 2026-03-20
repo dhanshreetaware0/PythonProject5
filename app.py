@@ -10,7 +10,7 @@ client = MongoClient("mongodb+srv://Admin75:Zvm%4006%263Yr@cluster0.fmumanf.mong
 db = client["chat_db"]
 messages_collection = db["messages"]
 
-PASSWORD = "1234"
+PASSWORD = "4321"
 
 @app.route("/", methods=["GET", "POST"])
 def login():
@@ -62,4 +62,7 @@ def chat():
 
     return render_template_string(html, messages=messages)
 
-app.run(debug=True)
+if __name__ == "__main__":
+    import os
+    port = int(os.environ.get("PORT", 10000))
+    app.run(host="0.0.0.0", port=port)
